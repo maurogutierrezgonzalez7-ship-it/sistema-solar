@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Solar — Vía Láctea</title>
+<style>
+:root {
+  --space-black: #02030a;
+  --star-white: #e8f4fd;
+  --cyan-glow: #00d4ff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: #02030a;
+  color: #e8f4fd;
+  font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ===== STARFIELD ===== */
+#starfield {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: var(--min-op, 0.2); transform: scale(1); }
+  to   { opacity: var(--max-op, 1);   transform: scale(1.5); }
+}
+
+/* ===== HERO ===== */
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  background: radial-gradient(ellipse at 50% 60%, rgba(26,10,46,0.85) 0%, transparent 70%);
+}
+
+.hero-solar-system {
+  position: relative;
+  width: 320px; height: 320px;
+  margin-bottom: 40px;
+}
+.sun-core {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8b0 0%, #ffcc00 35%, #ff8800 65%, #ff4400 100%);
+  box-shadow: 0 0 25px 8px rgba(255,200,0,0.7), 0 0 70px 20px rgba(255,120,0,0.4);
+  animation: sun-pulse 4s ease-in-out infinite;
+  z-index: 5;
+}
+@keyframes sun-pulse {
+  0%,100% { box-shadow: 0 0 25px 8px rgba(255,200,0,0.7), 0 0 70px 20px rgba(255,120,0,0.4); }
+  50%      { box-shadow: 0 0 40px 14px rgba(255,220,0,1),  0 0 100px 35px rgba(255,140,0,0.7); }
+}
+.orbit-ring {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.07);
+}
+.orbit-wrap {
+  position: absolute; top: 50%; left: 50%;
+  border-radius: 50%;
+  animation: orbit-spin linear infinite;
+}
+@keyframes orbit-spin {
+  from { transform: translate(-50%,-50%) rotate(0deg); }
+  to   { transform: translate(-50%,-50%) rotate(360deg); }
+}
+.dot { position: absolute; border-radius: 50%; top: 2px; left: 50%; transform: translate(-50%,0); }
+
+.o1{width:96px;height:96px}   .w1{width:96px;height:96px;animation-duration:4s}
+.o2{width:128px;height:128px} .w2{width:128px;height:128px;animation-duration:7s}
+.o3{width:162px;height:162px} .w3{width:162px;height:162px;animation-duration:10s}
+.o4{width:196px;height:196px} .w4{width:196px;height:196px;animation-duration:15s}
+.o5{width:228px;height:228px} .w5{width:228px;height:228px;animation-duration:26s}
+.o6{width:260px;height:260px} .w6{width:260px;height:260px;animation-duration:38s}
+.o7{width:288px;height:288px} .w7{width:288px;height:288px;animation-duration:58s}
+.o8{width:314px;height:314px} .w8{width:314px;height:314px;animation-duration:82s}
+
+.d-mercury{width:5px;height:5px;background:#b5b5b5}
+.d-venus  {width:7px;height:7px;background:#e8963a}
+.d-earth  {width:7px;height:7px;background:#2a7fc1}
+.d-mars   {width:6px;height:6px;background:#c1440e}
+.d-jupiter{width:14px;height:14px;background:#c88b3a}
+.d-saturn {width:11px;height:11px;background:#e4c98b;box-shadow:0 0 0 3px rgba(228,201,139,0.25)}
+.d-uranus {width:9px;height:9px;background:#7de8e8}
+.d-neptune{width:8px;height:8px;background:#4b70dd}
+
+.hero-tag {
+  font-size: 0.7rem; letter-spacing: 0.4em; text-transform: uppercase;
+  color: rgba(0,212,255,0.75); margin-bottom: 10px;
+  font-family: 'Courier New', monospace;
+}
+.hero h1 {
+  font-family: 'Courier New', 'Lucida Console', monospace;
+  font-size: clamp(2.2rem, 6vw, 5rem);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #fff8a0, #f5c842, #ff8800, #ff4488);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: title-glow 3s ease-in-out infinite alternate;
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+@keyframes title-glow {
+  from { filter: drop-shadow(0 0 6px rgba(245,200,66,0.5)); }
+  to   { filter: drop-shadow(0 0 22px rgba(245,200,66,0.95)); }
+}
+.hero-sub {
+  font-size: 0.8rem; letter-spacing: 0.35em; text-transform: uppercase;
+  color: rgba(200,220,255,0.55); margin-bottom: 16px;
+  font-family: 'Courier New', monospace;
+}
+.hero-desc {
+  max-width: 580px; font-size: 0.98rem;
+  color: rgba(200,220,255,0.6); line-height: 1.75; margin-bottom: 34px;
+}
+.scroll-hint {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  opacity: 0.45; animation: float 2s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(9px)} }
+.scroll-hint span { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; }
+.scroll-arrow { width: 16px; height: 16px; border-right: 2px solid #00d4ff; border-bottom: 2px solid #00d4ff; transform: rotate(45deg); }
+
+/* ===== NAV ===== */
+.planet-nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(2,3,10,0.94);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(0,212,255,0.12);
+  padding: 9px 16px;
+  display: flex; justify-content: center; gap: 5px; flex-wrap: wrap;
+}
+.nav-btn {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(200,220,255,0.65);
+  font-family: 'Courier New', monospace;
+  font-size: 0.6rem; letter-spacing: 0.1em;
+  padding: 6px 11px; border-radius: 3px;
+  cursor: pointer; transition: all 0.28s; text-transform: uppercase;
+}
+.nav-btn:hover {
+  border-color: #00d4ff; color: #00d4ff;
+  box-shadow: 0 0 10px rgba(0,212,255,0.28);
+}
+
+/* ===== PLANETAS ===== */
+.planets-wrapper { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 80px 24px; }
+
+.planet-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: center;
+  margin-bottom: 110px;
+  opacity: 1;
+}
+.planet-card:nth-child(even) .planet-visual { order: 2; }
+.planet-card:nth-child(even) .planet-info   { order: 1; }
+
+@media(max-width: 760px){
+  .planet-card { grid-template-columns: 1fr; gap: 28px; }
+  .planet-card:nth-child(even) .planet-visual { order: 1; }
+  .planet-card:nth-child(even) .planet-info   { order: 2; }
+}
+
+.planet-visual {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 260px; position: relative;
+}
+
+/* ---- Esferas base ---- */
+.planet-sphere {
+  border-radius: 50%; position: relative;
+  animation: pfloat 6s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes pfloat {
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-13px)}
+}
+
+/* MERCURIO */
+.sp-mercury {
+  width:130px; height:130px;
+  background: radial-gradient(circle at 34% 34%, #e0e0e0 0%, #b0b0b0 28%, #848484 55%, #585858 80%, #383838 100%);
+  box-shadow: inset -22px -8px 38px rgba(0,0,0,0.8), 0 0 28px rgba(160,160,160,0.2);
+}
+.crater {
+  position:absolute; border-radius:50%;
+  background:rgba(0,0,0,0.22);
+  box-shadow: inset 1px 1px 4px rgba(0,0,0,0.55);
+}
+
+/* VENUS */
+.sp-venus {
+  width:155px; height:155px;
+  background: radial-gradient(circle at 34% 34%, #ffd580 0%, #e8963a 32%, #c0621a 62%, #8b3a0a 100%);
+  box-shadow: inset -22px -8px 38px rgba(0,0,0,0.72), 0 0 42px rgba(232,150,58,0.35);
+}
+.venus-cloud {
+  position:absolute; border-radius:50%;
+  background: rgba(255,255,200,0.07);
+  animation: cloud-spin linear infinite;
+}
+@keyframes cloud-spin{ from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+/* TIERRA */
+.sp-earth {
+  width:158px; height:158px;
+  background: radial-gradient(circle at 34% 34%,
+    #5ab8f0 0%, #2a7fc1 22%, #1a5a8c 38%,
+    #3c9c4c 46%, #2a7a3a 56%,
+    #2a7fc1 65%, #1a5a8c 82%, #0a3a5c 100%);
+  box-shadow: inset -22px -8px 38px rgba(0,0,0,0.65),
+              0 0 55px rgba(42,127,193,0.4), 0 0 110px rgba(42,127,193,0.15);
+}
+.earth-clouds {
+  position:absolute; width:175px; height:175px;
+  border-radius:50%;
+  background: radial-gradient(circle, transparent 43%, rgba(120,190,255,0.14) 50%, transparent 56%);
+  animation: cloud-spin 18s linear infinite;
+  pointer-events:none;
+}
+
+/* MARTE */
+.sp-mars {
+  width:138px; height:138px;
+  background: radial-gradient(circle at 34% 34%, #e88060 0%, #c1440e 32%, #a03000 62%, #6a1800 100%);
+  box-shadow: inset -22px -8px 38px rgba(0,0,0,0.76), 0 0 34px rgba(193,68,14,0.3);
+}
+
+/* JÚPITER */
+.sp-jupiter {
+  width:205px; height:205px;
+  background: radial-gradient(circle at 34% 34%,
+    #e8d0a0 0%, #c88b3a 22%, #a06420 42%,
+    #c88b3a 52%, #e0c080 62%, #c08040 72%, #a06428 86%, #6a3a10 100%);
+  box-shadow: inset -34px -14px 52px rgba(0,0,0,0.7), 0 0 62px rgba(200,139,58,0.32);
+  overflow: hidden;
+}
+.j-band {
+  position:absolute; width:100%; left:0;
+  background:rgba(0,0,0,0.17);
+  animation: band-drift 12s linear infinite;
+}
+@keyframes band-drift{ from{transform:translateX(-4%)} to{transform:translateX(4%)} }
+.j-grs {
+  position:absolute; width:38px; height:22px;
+  border-radius:50%;
+  background:radial-gradient(ellipse, #c04020 0%, #a02010 52%, #601008 100%);
+  top:52%; left:42%;
+  box-shadow: inset -4px -2px 8px rgba(0,0,0,0.5);
+  animation: grs 20s linear infinite;
+}
+@keyframes grs{
+  from{transform:rotate(0deg) translate(4px) rotate(0deg)}
+  to{transform:rotate(360deg) translate(4px) rotate(-360deg)}
+}
+
+/* SATURNO */
+.saturn-wrap { position:relative; width:270px; height:210px; display:flex; align-items:center; justify-content:center; }
+.sp-saturn {
+  width:158px; height:158px;
+  background:radial-gradient(circle at 34% 34%, #f5e8c0 0%, #e4c98b 27%, #c8a460 52%, #a07830 76%, #6a5020 100%);
+  box-shadow:inset -26px -10px 44px rgba(0,0,0,0.7), 0 0 52px rgba(228,201,139,0.28);
+  position:relative; z-index:2;
+}
+.saturn-ring-group {
+  position:absolute; top:50%; left:50%;
+  transform: translate(-50%,-50%) rotateX(72deg);
+  z-index:1;
+}
+.s-ring {
+  position:absolute; border-radius:50%;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  border-style:solid;
+}
+
+/* URANO */
+.uranus-wrap { position:relative; width:220px; height:220px; display:flex; align-items:center; justify-content:center; }
+.sp-uranus {
+  width:162px; height:162px;
+  background:radial-gradient(circle at 34% 34%, #a0f0f8 0%, #7de8e8 27%, #50c8d8 56%, #208090 80%, #104858 100%);
+  box-shadow:inset -26px -10px 44px rgba(0,0,0,0.64), 0 0 56px rgba(125,232,232,0.28);
+  position:relative; z-index:2;
+}
+.uranus-ring-group {
+  position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%) rotateX(10deg) rotateZ(90deg);
+  z-index:1;
+}
+.u-ring {
+  position:absolute; border-radius:50%;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  border-style:solid;
+}
+
+/* NEPTUNO */
+.sp-neptune {
+  width:158px; height:158px;
+  background:radial-gradient(circle at 34% 34%, #8090ff 0%, #4b70dd 27%, #3050c0 52%, #1a2890 76%, #0a1050 100%);
+  box-shadow:inset -26px -10px 44px rgba(0,0,0,0.76), 0 0 56px rgba(75,112,221,0.4);
+}
+.neptune-storm {
+  position:absolute; width:30px; height:18px; border-radius:50%;
+  background:radial-gradient(ellipse, rgba(20,20,100,0.8) 0%, rgba(10,10,60,0.35) 60%, transparent 100%);
+  top:38%; left:38%;
+  animation: storm 8s ease-in-out infinite;
+}
+@keyframes storm{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(6px,-4px)} }
+
+/* ===== INFO ===== */
+.planet-info { padding: 8px; }
+.planet-label {
+  font-family: 'Courier New', monospace;
+  font-size: 0.62rem; letter-spacing: 0.38em; text-transform: uppercase;
+  color: #00d4ff; margin-bottom: 8px; opacity: 0.8;
+}
+.planet-name {
+  font-family: 'Courier New', 'Lucida Console', monospace;
+  font-size: clamp(1.9rem, 4vw, 3.1rem);
+  font-weight: 900; letter-spacing: 0.05em; line-height: 1;
+  margin-bottom: 6px; text-shadow: 0 0 30px currentColor;
+}
+.planet-subtitle {
+  font-size: 0.88rem; font-style: italic;
+  color: rgba(200,220,255,0.5); margin-bottom: 18px; letter-spacing: 0.05em;
+}
+.planet-desc {
+  font-size: 0.95rem; line-height: 1.78;
+  color: rgba(210,228,255,0.82); margin-bottom: 22px;
+}
+.planet-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 22px;
+}
+.stat-box {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 5px; padding: 9px 12px;
+  transition: border-color 0.28s;
+}
+.stat-box:hover { border-color: rgba(0,212,255,0.32); }
+.stat-label {
+  font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(150,185,230,0.56); margin-bottom: 4px;
+}
+.stat-value {
+  font-family: 'Courier New', monospace;
+  font-size: 0.83rem; font-weight: 700; color: #e8f4fd;
+}
+.fun-facts { border-left: 2px solid rgba(0,212,255,0.38); padding-left: 15px; }
+.fun-facts-title {
+  font-family: 'Courier New', monospace;
+  font-size: 0.62rem; letter-spacing: 0.2em;
+  color: #00d4ff; margin-bottom: 10px; opacity: 0.82; text-transform: uppercase;
+}
+.fact-item {
+  font-size: 0.84rem; color: rgba(190,215,255,0.76);
+  line-height: 1.6; margin-bottom: 8px;
+  padding-left: 12px; position: relative;
+}
+.fact-item::before {
+  content: '◆'; position:absolute; left:0;
+  color: #00d4ff; font-size:0.48rem; top:5px; opacity:0.7;
+}
+
+.c-mercury{ color:#c8c8c8 }
+.c-venus  { color:#e8963a }
+.c-earth  { color:#5ab8f0 }
+.c-mars   { color:#e05030 }
+.c-jupiter{ color:#c88b3a }
+.c-saturn { color:#e4c98b }
+.c-uranus { color:#7de8e8 }
+.c-neptune{ color:#6a90ff }
+
+.section-divider {
+  width:100%; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,0.28),transparent);
+  margin: 0 0 80px;
+}
+
+footer {
+  position:relative; z-index:1;
+  text-align:center; padding:52px 20px;
+  background:radial-gradient(ellipse at 50% 100%, rgba(26,10,46,0.55) 0%, transparent 70%);
+  border-top:1px solid rgba(255,255,255,0.04);
+}
+footer p {
+  font-family:'Courier New',monospace;
+  font-size:0.62rem; letter-spacing:0.3em;
+  color:rgba(150,175,225,0.38); text-transform:uppercase; margin-bottom:6px;
+}
+</style>
+</head>
+<body>
+
+<div id="starfield"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-solar-system">
+    <div class="sun-core"></div>
+    <div class="orbit-ring o1"></div><div class="orbit-ring o2"></div>
+    <div class="orbit-ring o3"></div><div class="orbit-ring o4"></div>
+    <div class="orbit-ring o5"></div><div class="orbit-ring o6"></div>
+    <div class="orbit-ring o7"></div><div class="orbit-ring o8"></div>
+    <div class="orbit-wrap w1"><div class="dot d-mercury"></div></div>
+    <div class="orbit-wrap w2"><div class="dot d-venus"></div></div>
+    <div class="orbit-wrap w3"><div class="dot d-earth"></div></div>
+    <div class="orbit-wrap w4"><div class="dot d-mars"></div></div>
+    <div class="orbit-wrap w5"><div class="dot d-jupiter"></div></div>
+    <div class="orbit-wrap w6"><div class="dot d-saturn"></div></div>
+    <div class="orbit-wrap w7"><div class="dot d-uranus"></div></div>
+    <div class="orbit-wrap w8"><div class="dot d-neptune"></div></div>
+  </div>
+  <p class="hero-tag">Exploración · Ciencia · Descubrimiento</p>
+  <h1>Sistema Solar</h1>
+  <p class="hero-sub">Vía Láctea · Brazo de Orión</p>
+  <p class="hero-desc">Un viaje visual y científico por los 8 planetas que orbitan nuestra estrella. Desde el ardiente Mercurio hasta el gélido Neptuno, descubre sus misterios, datos asombrosos y la maravilla de nuestro hogar cósmico.</p>
+  <div class="scroll-hint">
+    <span>Explorar</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="planet-nav">
+  <button class="nav-btn" onclick="ir('mercury')">Mercurio</button>
+  <button class="nav-btn" onclick="ir('venus')">Venus</button>
+  <button class="nav-btn" onclick="ir('earth')">Tierra</button>
+  <button class="nav-btn" onclick="ir('mars')">Marte</button>
+  <button class="nav-btn" onclick="ir('jupiter')">Júpiter</button>
+  <button class="nav-btn" onclick="ir('saturn')">Saturno</button>
+  <button class="nav-btn" onclick="ir('uranus')">Urano</button>
+  <button class="nav-btn" onclick="ir('neptune')">Neptuno</button>
+</nav>
+
+<main class="planets-wrapper">
+
+  <!-- MERCURIO -->
+  <div class="planet-card" id="mercury">
+    <div class="planet-visual">
+      <div class="sp-mercury planet-sphere">
+        <div class="crater" style="width:18px;height:18px;top:20%;left:22%"></div>
+        <div class="crater" style="width:12px;height:12px;top:54%;left:60%"></div>
+        <div class="crater" style="width:9px;height:9px;top:35%;left:68%"></div>
+        <div class="crater" style="width:14px;height:14px;top:65%;left:28%"></div>
+        <div class="crater" style="width:7px;height:7px;top:74%;left:52%"></div>
+        <div class="crater" style="width:10px;height:10px;top:45%;left:42%"></div>
+      </div>
+    </div>
+    <div class="planet-info">
+      <p class="planet-label">Planeta 01 · Más cercano al Sol</p>
+      <h2 class="planet-name c-mercury">Mercurio</h2>
+      <p class="planet-subtitle">El mensajero veloz</p>
+      <p class="planet-desc">Mercurio es el planeta más pequeño del sistema solar y el más cercano al Sol. Su superficie está plagada de cráteres formados durante miles de millones de años de impactos. Carece de atmósfera significativa, lo que provoca variaciones térmicas extremas: de 430 °C de día a −180 °C de noche.</p>
+      <div class="planet-stats">
+        <div class="stat-box"><div class="stat-label">Diámetro</div><div class="stat-value">4,880 km</div></div>
+        <div class="stat-box"><div class="stat-label">Distancia al Sol</div><div class="stat-value">57.9 M km</div></div>
+        <div class="stat-box"><div class="stat-label">Temp. máxima</div><div class="stat-value">430 °C</div></div>
+        <div class="stat-box"><div class="stat-label">Temp. mínima</div><div class="stat-value">−180 °C</div></div>
+        <div class="stat-box"><div class="stat-label">Año mercuriano</div><div class="stat-value">88 días</div></div>
+        <div class="stat-box"><div class="stat-label">Lunas</div><div class="stat-value">0</div></div>
+      </div>
+      <div class="fun-facts">
+        <p class="fun-facts-title">✦ Datos fascinantes</p>
+        <p class="fact-item">Un día en Mercurio dura 59 días terrestres, pero su año solo 88 días: ¡un día es casi un año!</p>
+        <p class="fact-item">Su núcleo de hierro ocupa el 85% de su radio, la mayor proporción de núcleo de cualquier planeta.</p>
+        <p class="fact-item">Existen depósitos de hielo de agua en sus cráteres polares, donde el Sol nunca llega.</p>
+        <p class="fact-item">A pesar de ser el más cercano al Sol, Venus es más caliente gracias al efecto invernadero.</p>
+      </div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+
+  <!-- VENUS -->
+  <div class="planet-card" id="venus">
+    <div class="planet-visual">
+      <div class="sp-venus planet-sphere">
+        <div class="venus-cloud" style="width:120px;height:120px;top:17%;left:17%;animation-duration:14s"></div>
+        <div class="venus-cloud" style="width:80px;height:80px;top:35%;left:40%;animation-duration:10s;animation-direction:reverse"></div>
+      </div>
+    </div>
+    <div class="planet-info">
+      <p class="planet-label">Planeta 02 · El planeta gemelo</p>
+      <h2 class="planet-name c-venus">Venus</h2>
+      <p class="planet-subtitle">El infierno del sistema solar</p>
+      <p class="planet-desc">Venus es el planeta más caliente del sistema solar gracias a un efecto invernadero descontrolado. Su densa atmósfera de dióxido de carbono y nubes de ácido sulfúrico atrapa el calor de forma implacable. Parecido a la Tierra en tamaño, pero completamente inhóspito para la vida tal como la conocemos.</p>
+      <div class="planet-stats">
+        <div class="stat-box"><div class="stat-label">Diámetro</div><div class="stat-value">12,104 km</div></div>
+        <div class="stat-box"><div class="stat-label">Distancia al Sol</div><div class="stat-value">108 M km</div></div>
+        <div class="stat-box"><div class="stat-label">Temperatura</div><div class="stat-value">465 °C</div></div>
+        <div class="stat-box"><div class="stat-label">Presión atmosférica</div><div class="stat-value">92 atm</div></div>
+        <div class="stat-box"><div class="stat-label">Año venusiano</div><div class="stat-value">225 días</div></div>
+        <div class="stat-box"><div class="stat-label">Lunas</div><div class="stat-value">0</div></div>
+      </div>
+      <div class="fun-facts">
+        <p class="fun-facts-title">✦ Datos fascinantes</p>
+        <p class="fact-item">Un día en Venus dura 243 días terrestres, ¡más que su propio año de 225 días!</p>
+        <p class="fact-item">Venus gira al revés: el Sol sale por el Oeste y se pone por el Este.</p>
+        <p class="fact-item">Su superficie alberga miles de volcanes, algunos posiblemente aún activos.</p>
+        <p class="fact-item">La presión en su superficie equivale a estar a 900 m de profundidad en el océano.</p>
+      </div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+
+  <!-- TIERRA -->
+  <div class="planet-card" id="earth">
+    <div class="planet-visual">
+      <div class="earth-clouds"></div>
+      <div class="sp-earth planet-sphere"></div>
+    </div>
+    <div class="planet-info">
+      <p class="planet-label">Planeta 03 · Nuestro hogar</p>
+      <h2 class="planet-name c-earth">Tierra</h2>
+      <p class="planet-subtitle">La joya azul del cosmos</p>
+      <p class="planet-desc">La Tierra es el único planeta conocido que alberga vida. Su combinación única de agua líquida, atmósfera rica en oxígeno y campo magnético la convierten en un oasis cósmico. Es también el planeta más denso del sistema solar, con un núcleo de hierro y níquel que genera nuestro escudo magnético.</p>
+      <div class="planet-stats">
+        <div class="stat-box"><div class="stat-label">Diámetro</div><div class="stat-value">12,756 km</div></div>
+        <div class="stat-box"><div class="stat-label">Distancia al Sol</div><div class="stat-value">149.7 M km</div></div>
+        <div class="stat-box"><div class="stat-label">Temperatura media</div><div class="stat-value">15 °C</div></div>
+        <div class="stat-box"><div class="stat-label">Densidad</div><div class="stat-value">5.52 g/cm³</div></div>
+        <div class="stat-box"><div class="stat-label">Año terrestre</div><div class="stat-value">365.25 días</div></div>
+        <div class="stat-box"><div class="stat-label">Lunas</div><div class="stat-value">1 (La Luna)</div></div>
+      </div>
+      <div class="fun-facts">
+        <p class="fun-facts-title">✦ Datos fascinantes</p>
+        <p class="fact-item">El 71% de su superficie está cubierta de agua, dándole ese inconfundible color azul desde el espacio.</p>
+        <p class="fact-item">Tiene el campo magnético más potente entre los planetas rocosos, protegiéndonos del viento solar.</p>
+        <p class="fact-item">La Luna se aleja de la Tierra unos 3.8 cm cada año por efectos de marea.</p>
+        <p class="fact-item">En 1969, la misión Apolo 11 logró el primer alunizaje tripulado de la historia.</p>
+      </div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+
+  <!-- MARTE -->
+  <div class="planet-card" id="mars">
+    <div class="planet-visual">
+      <div class="sp-mars planet-sphere">
+        <div class="crater" style="width:22px;height:22px;top:28%;left:38%;background:rgba(0,0,0,0.18)"></div>
+        <div class="crater" style="width:15px;height:15px;top:58%;left:54%;background:rgba(0,0,0,0.15)"></div>
+        <div class="crater" style="width:10px;height:10px;top:42%;left:62%;background:rgba(0,0,0,0.12)"></div>
+      </div>
+    </div>
+    <div class="planet-info">
+      <p class="planet-label">Planeta 04 · El planeta rojo</p>
+      <h2 class="planet-name c-mars">Marte</h2>
+      <p class="planet-subtitle">El próximo destino de la humanidad</p>
+      <p class="planet-desc">Marte es un planeta frío, seco y rocoso con una atmósfera muy delgada de dióxido de carbono. Su color rojizo proviene del óxido de hierro en su superficie. En el pasado fue un mundo más cálido y húmedo; los científicos buscan señales de vida pasada con rovers como Perseverance.</p>
+      <div class="planet-stats">
+        <div class="stat-box"><div class="stat-label">Diámetro</div><div class="stat-value">6,792 km</div></div>
+        <div class="stat-box"><div class="stat-label">Distancia al Sol</div><div class="stat-value">227.9 M km</div></div>
+        <div class="stat-box"><div class="stat-label">Temperatura media</div><div class="stat-value">−60 °C</div></div>
+        <div class="stat-box"><div class="stat-label">Año marciano</div><div class="stat-value">687 días</div></div>
+        <div class="stat-box"><div class="stat-label">Lunas</div><div class="stat-value">2 (Fobos/Deimos)</div></div>
+        <div class="stat-box"><div class="stat-label">Gravedad</div><div class="stat-value">38% terrestre</div></div>
+      </div>
+      <div class="fun-facts">
+        <p class="fun-facts-title">✦ Datos fascinantes</p>
+        <p class="fact-item">El Monte Olimpo es el volcán más alto del sistema solar: 22.5 km, casi el triple del Everest.</p>
+        <p class="fact-item">El Valles Marineris es un cañón de 4,800 km de largo, equivalente al ancho de EE. UU.</p>
+        <p class="fact-item">En 2021, el helicóptero Ingenuity realizó el primer vuelo motorizado en otro planeta.</p>
+        <p class="fact-item">Las tormentas de polvo globales en Marte pueden cubrir el planeta entero durante meses.</p>
+      </div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+
+  <!-- JÚPITER -->
+  <div class="planet-card" id="jupiter">
+    <div class="planet-visual">
+      <div class="sp-jupiter planet-sphere">
+        <div class="j-band" style="top:12%;height:9%"></div>
+        <div class="j-band" style="top:26%;height:7%;animation-direction:reverse"></div>
+        <div class="j-band" style="top:40%;height:11%"></div>
+        <div class="j-band" style="top:56%;height:8%;animation-direction:reverse"></div>
+        <div class="j-band" style="top:70%;height:8%"></div>
+        <div class="j-grs"></div>
+      </div>
+    </div>
+    <div class="planet-info">
+      <p class="planet-label">Planeta 05 · El rey de los planetas</p>
+      <h2 class="planet-name c-jupiter">Júpiter</h2>
+      <p class="planet-subtitle">El gigante guardián del sistema solar</p>
+      <p class="planet-desc">Júpiter es el planeta más grande del sistema solar, 1,300 veces mayor que la Tierra en volumen. Su colosal gravedad actúa como escudo cósmico atrayendo asteroides y cometas que podrían dañar los planetas interiores. La Gran Mancha Roja es una tormenta activa desde hace más de 400 años.</p>
+      <div class="planet-stats">
+        <div class="stat-box"><div class="stat-label">Diámetro</div><div class="stat-value">142,984 km</div></div>
+        <div class="stat-box"><div class="stat-label">Distancia al Sol</div><div class="stat-value">778 M km</div></div>
+        <div class="stat-box"><div class="stat-label">Temp. en nubes</div><div class="stat-value">−108 °C</div></div>
+        <div class="stat-box"><div class="stat-label">Año jupiteriano</div><div class="stat-value">11.9 años</div></div>
+        <div class="stat-box"><div class="stat-label">Lunas conocidas</div><div class="stat-value">95+</div></div>
+        <div class="stat-box"><div class="stat-label">Composición</div><div class="stat-value">H₂ + He (99%)</div></div>
+      </div>
+      <div class="fun-facts">
+        <p class="fun-facts-title">✦ Datos fascinantes</p>
+        <p class="fact-item">La luna Europa tiene un océano de agua líquida bajo su capa de hielo, más grande que todos los océanos de la Tierra.</p>
+        <p class="fact-item">Júpiter gira tan rápido (día = 10 horas) que su forma se aplana notablemente en los polos.</p>
+        <p class="fact-item">Se cree que es el planeta más antiguo del sistema solar, formado antes que el Sol terminara de crecer.</p>
+        <p class="fact-item">La Gran Mancha Roja llegó a ser tres veces el tamaño de la Tierra; actualmente se está reduciendo.</p>
+      </div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+
+  <!-- SATURNO -->
+  <div class="planet-card" id="saturn">
+    <div class="planet-visual">
+      <div class="saturn-wrap">
+        <div class="saturn-ring-group">
+          <div class="s-ring" style="width:330px;height:330px;border-width:15px;border-color:rgba(220,190,120,0.1)"></div>
+          <div class="s-ring" style="width:300px;height:300px;border-width:11px;border-color:rgba(220,190,120,0.16)"></div>
+          <div class="s-ring" style="width:274px;height:274px;border-width:9px;border-color:rgba(200,170,100,0.22)"></div>
+          <div class="s-ring" style="width:254px;height:254px;border-width:7px;border-color:rgba(180,150,80,0.2)"></div>
+          <div class="s-ring" style="width:238px;height:238px;border-width:5px;border-color:rgba(240,210,140,0.28)"></div>
+        </div>
+        <div class="sp-saturn planet-sphere" style="animation-duration:7s"></div>
+      </div>
+    </div>
+    <div class="planet-info">
+      <p class="planet-label">Planeta 06 · El señor de los anillos</p>
+      <h2 class="planet-name c-saturn">Saturno</h2>
+      <p class="planet-subtitle">La joya del sistema solar</p>
+      <p class="planet-desc">Saturno es el planeta más espectacular visualmente gracias a su sistema de anillos compuesto por miles de millones de fragmentos de hielo y roca. Es el segundo planeta más grande y el menos denso de todos: su densidad promedio es menor que la del agua, lo que teóricamente lo haría flotar.</p>
+      <div class="planet-stats">
+        <div class="stat-box"><div class="stat-label">Diámetro</div><div class="stat-value">120,536 km</div></div>
+        <div class="stat-box"><div class="stat-label">Distancia al Sol</div><div class="stat-value">1,400 M km</div></div>
+        <div class="stat-box"><div class="stat-label">Temperatura</div><div class="stat-value">−178 °C</div></div>
+        <div class="stat-box"><div class="stat-label">Año saturniano</div><div class="stat-value">29.4 años</div></div>
+        <div class="stat-box"><div class="stat-label">Lunas conocidas</div><div class="stat-value">146+</div></div>
+        <div class="stat-box"><div class="stat-label">Densidad</div><div class="stat-value">0.69 g/cm³</div></div>
+      </div>
+      <div class="fun-facts">
+        <p class="fun-facts-title">✦ Datos fascinantes</p>
+        <p class="fact-item">Es el único planeta del sistema solar con densidad menor que el agua: teóricamente flotaría en un océano gigante.</p>
+        <p class="fact-item">Titán, su luna más grande, tiene una densa atmósfera y lagos de metano líquido en superficie.</p>
+        <p class="fact-item">Sus anillos tienen hasta 282,000 km de diámetro, pero solo entre 10 y 1,000 metros de grosor.</p>
+        <p class="fact-item">En su polo norte existe una tormenta hexagonal permanente del tamaño de dos planetas Tierra.</p>
+      </div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+
+  <!-- URANO -->
+  <div class="planet-card" id="uranus">
+    <div class="planet-visual">
+      <div class="uranus-wrap">
+        <div class="uranus-ring-group">
+          <div class="u-ring" style="width:240px;height:240px;border-width:5px;border-color:rgba(125,232,232,0.14)"></div>
+          <div class="u-ring" style="width:220px;height:220px;border-width:4px;border-color:rgba(125,232,232,0.19)"></div>
+          <div class="u-ring" style="width:204px;height:204px;border-width:3px;border-color:rgba(125,232,232,0.24)"></div>
+        </div>
+        <div class="sp-uranus planet-sphere" style="animation-duration:8s"></div>
+      </div>
+    </div>
+    <div class="planet-info">
+      <p class="planet-label">Planeta 07 · El gigante volcado</p>
+      <h2 class="planet-name c-uranus">Urano</h2>
+      <p class="planet-subtitle">El planeta que rueda de lado</p>
+      <p class="planet-desc">Urano es único porque gira literalmente de lado, con su eje inclinado 98 grados. Esto genera las estaciones más extremas del sistema solar: cada polo recibe 42 años de luz solar seguidos de 42 años en oscuridad total. Su color azul-verdoso se debe al metano en la atmósfera superior.</p>
+      <div class="planet-stats">
+        <div class="stat-box"><div class="stat-label">Diámetro</div><div class="stat-value">51,118 km</div></div>
+        <div class="stat-box"><div class="stat-label">Distancia al Sol</div><div class="stat-value">2,870 M km</div></div>
+        <div class="stat-box"><div class="stat-label">Temperatura</div><div class="stat-value">−224 °C</div></div>
+        <div class="stat-box"><div class="stat-label">Año uraniano</div><div class="stat-value">84 años</div></div>
+        <div class="stat-box"><div class="stat-label">Lunas conocidas</div><div class="stat-value">28</div></div>
+        <div class="stat-box"><div class="stat-label">Inclinación eje</div><div class="stat-value">97.77°</div></div>
+      </div>
+      <div class="fun-facts">
+        <p class="fun-facts-title">✦ Datos fascinantes</p>
+        <p class="fact-item">Urano tiene las temperaturas más frías del sistema solar: −224 °C en su atmósfera superior.</p>
+        <p class="fact-item">Se cree que una colisión con un objeto enorme lo volcó de lado hace miles de millones de años.</p>
+        <p class="fact-item">Sus 13 anillos fueron descubiertos accidentalmente en 1977 cuando ocultó la luz de una estrella.</p>
+        <p class="fact-item">Sus lunas llevan nombres de Shakespeare: Titania, Oberón, Miranda, Ariel y Umbriel.</p>
+      </div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+
+  <!-- NEPTUNO -->
+  <div class="planet-card" id="neptune">
+    <div class="planet-visual">
+      <div class="sp-neptune planet-sphere">
+        <div class="neptune-storm"></div>
+      </div>
+    </div>
+    <div class="planet-info">
+      <p class="planet-label">Planeta 08 · El último gigante</p>
+      <h2 class="planet-name c-neptune">Neptuno</h2>
+      <p class="planet-subtitle">El reino de los vientos furiosos</p>
+      <p class="planet-desc">Neptuno es el planeta más lejano y el que alberga los vientos más veloces: hasta 2,100 km/h, más rápido que el sonido. Fue el primer planeta descubierto mediante predicciones matemáticas antes de ser observado directamente con telescopio, en 1846. Emite más calor del que recibe del Sol.</p>
+      <div class="planet-stats">
+        <div class="stat-box"><div class="stat-label">Diámetro</div><div class="stat-value">49,528 km</div></div>
+        <div class="stat-box"><div class="stat-label">Distancia al Sol</div><div class="stat-value">4,495 M km</div></div>
+        <div class="stat-box"><div class="stat-label">Temperatura</div><div class="stat-value">−200 °C</div></div>
+        <div class="stat-box"><div class="stat-label">Año neptuniano</div><div class="stat-value">165 años</div></div>
+        <div class="stat-box"><div class="stat-label">Lunas conocidas</div><div class="stat-value">16</div></div>
+        <div class="stat-box"><div class="stat-label">Vientos máximos</div><div class="stat-value">2,100 km/h</div></div>
+      </div>
+      <div class="fun-facts">
+        <p class="fun-facts-title">✦ Datos fascinantes</p>
+        <p class="fact-item">Neptuno completó su primera órbita completa desde su descubrimiento en 1846 recién en el año 2011.</p>
+        <p class="fact-item">Su luna Tritón orbita en dirección contraria, lo que sugiere que fue capturada del cinturón de Kuiper.</p>
+        <p class="fact-item">Los científicos creen que en su interior llueven diamantes, donde el carbono se cristaliza bajo presión extrema.</p>
+        <p class="fact-item">Solo la sonda Voyager 2 lo ha visitado (1989), tardando 12 años en llegar desde la Tierra.</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>Sistema Solar · Vía Láctea · Brazo de Orión</p>
+  <p>Datos verificados — NASA · ESA · JPL · National Geographic</p>
+</footer>
+
+<script>
+// CAMPO ESTELAR
+(function(){
+  const sf = document.getElementById('starfield');
+  const frag = document.createDocumentFragment();
+  for(let i = 0; i < 300; i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 2.4 + 0.3;
+    s.style.cssText =
+      'width:'+sz+'px;height:'+sz+'px;' +
+      'top:'+(Math.random()*100)+'%;left:'+(Math.random()*100)+'%;' +
+      '--dur:'+(Math.random()*4+2).toFixed(1)+'s;' +
+      '--min-op:'+(Math.random()*0.15+0.05).toFixed(2)+';' +
+      '--max-op:'+(Math.random()*0.5+0.5).toFixed(2)+';' +
+      'animation-delay:'+(Math.random()*6).toFixed(1)+'s;';
+    frag.appendChild(s);
+  }
+  sf.appendChild(frag);
+
+  // Estrellas fugaces
+  const sty = document.createElement('style');
+  sty.textContent = '@keyframes shoot{0%{opacity:0;transform:translateX(0) rotate(-18deg)}40%{opacity:1}100%{opacity:0;transform:translateX(130px) rotate(-18deg)}}';
+  document.head.appendChild(sty);
+  function shoot(){
+    const el = document.createElement('div');
+    el.style.cssText =
+      'position:fixed;top:'+(Math.random()*65)+'%;left:'+(Math.random()*75)+'%;' +
+      'width:'+(Math.random()*90+40)+'px;height:1px;' +
+      'background:linear-gradient(90deg,white,transparent);' +
+      'opacity:0;z-index:0;pointer-events:none;' +
+      'animation:shoot 0.85s ease-out forwards;';
+    sf.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 950);
+  }
+  setInterval(shoot, 3800);
+})();
+
+// NAV
+function ir(id){
+  var el = document.getElementById(id);
+  if(el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+</script>
+</body>
+</html>
